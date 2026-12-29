@@ -5,3 +5,8 @@ dist
 pnpm-lock.yaml
 package-lock.json
 routeTree.gen.ts
+public/mockServiceWorker.js
+components.json
+design-system
+wrangler.jsonc
+package-lock.json
