@@ -9,15 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LupaKataSandiRouteImport } from './routes/lupa-kata-sandi'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppSuppliersRouteImport } from './routes/_app/suppliers'
-import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as AppReportsRouteImport } from './routes/_app/reports'
-import { Route as AppPurchaseOrdersRouteImport } from './routes/_app/purchase-orders'
-import { Route as AppInventoryRouteImport } from './routes/_app/inventory'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppPengaturanRouteImport } from './routes/_app/pengaturan'
+import { Route as AppLaporanRouteImport } from './routes/_app/laporan'
+import { Route as AppBatchRouteImport } from './routes/_app/batch'
+import { Route as AppBantuanRouteImport } from './routes/_app/bantuan'
+import { Route as AppSplatRouteImport } from './routes/_app/$'
+import { Route as AppSupplierIndexRouteImport } from './routes/_app/supplier/index'
+import { Route as AppPurchaseOrderIndexRouteImport } from './routes/_app/purchase-order/index'
+import { Route as AppPenggunaIndexRouteImport } from './routes/_app/pengguna/index'
+import { Route as AppInventoriIndexRouteImport } from './routes/_app/inventori/index'
+import { Route as AppCatatStokIndexRouteImport } from './routes/_app/catat-stok/index'
+import { Route as AppSupplierTambahRouteImport } from './routes/_app/supplier/tambah'
+import { Route as AppPurchaseOrderBuatRouteImport } from './routes/_app/purchase-order/buat'
+import { Route as AppPenggunaHakAksesRouteImport } from './routes/_app/pengguna/hak-akses'
+import { Route as AppPenggunaIdRouteImport } from './routes/_app/pengguna/$id'
+import { Route as AppInventoriUnggahRouteImport } from './routes/_app/inventori/unggah'
+import { Route as AppInventoriTambahRouteImport } from './routes/_app/inventori/tambah'
+import { Route as AppInventoriIdRouteImport } from './routes/_app/inventori/$id'
+import { Route as AppHitungStokShelfRouteImport } from './routes/_app/hitung-stok/$shelf'
+import { Route as AppCatatStokRiwayatRouteImport } from './routes/_app/catat-stok/riwayat'
+import { Route as AppSupplierIdIndexRouteImport } from './routes/_app/supplier/$id/index'
+import { Route as AppPurchaseOrderIdIndexRouteImport } from './routes/_app/purchase-order/$id/index'
+import { Route as AppSupplierIdUbahRouteImport } from './routes/_app/supplier/$id/ubah'
+import { Route as AppPurchaseOrderIdUbahRouteImport } from './routes/_app/purchase-order/$id/ubah'
+import { Route as AppPurchaseOrderIdTerimaRouteImport } from './routes/_app/purchase-order/$id/terima'
 
+const LupaKataSandiRoute = LupaKataSandiRouteImport.update({
+  id: '/lupa-kata-sandi',
+  path: '/lupa-kata-sandi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -27,105 +52,328 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppSuppliersRoute = AppSuppliersRouteImport.update({
-  id: '/suppliers',
-  path: '/suppliers',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSettingsRoute = AppSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const AppPengaturanRoute = AppPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
   getParentRoute: () => AppRoute,
 } as any)
-const AppReportsRoute = AppReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
+const AppLaporanRoute = AppLaporanRouteImport.update({
+  id: '/laporan',
+  path: '/laporan',
   getParentRoute: () => AppRoute,
 } as any)
-const AppPurchaseOrdersRoute = AppPurchaseOrdersRouteImport.update({
-  id: '/purchase-orders',
-  path: '/purchase-orders',
+const AppBatchRoute = AppBatchRouteImport.update({
+  id: '/batch',
+  path: '/batch',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInventoryRoute = AppInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
+const AppBantuanRoute = AppBantuanRouteImport.update({
+  id: '/bantuan',
+  path: '/bantuan',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSplatRoute = AppSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupplierIndexRoute = AppSupplierIndexRouteImport.update({
+  id: '/supplier/',
+  path: '/supplier/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchaseOrderIndexRoute = AppPurchaseOrderIndexRouteImport.update({
+  id: '/purchase-order/',
+  path: '/purchase-order/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPenggunaIndexRoute = AppPenggunaIndexRouteImport.update({
+  id: '/pengguna/',
+  path: '/pengguna/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventoriIndexRoute = AppInventoriIndexRouteImport.update({
+  id: '/inventori/',
+  path: '/inventori/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatatStokIndexRoute = AppCatatStokIndexRouteImport.update({
+  id: '/catat-stok/',
+  path: '/catat-stok/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupplierTambahRoute = AppSupplierTambahRouteImport.update({
+  id: '/supplier/tambah',
+  path: '/supplier/tambah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchaseOrderBuatRoute = AppPurchaseOrderBuatRouteImport.update({
+  id: '/purchase-order/buat',
+  path: '/purchase-order/buat',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPenggunaHakAksesRoute = AppPenggunaHakAksesRouteImport.update({
+  id: '/pengguna/hak-akses',
+  path: '/pengguna/hak-akses',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPenggunaIdRoute = AppPenggunaIdRouteImport.update({
+  id: '/pengguna/$id',
+  path: '/pengguna/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventoriUnggahRoute = AppInventoriUnggahRouteImport.update({
+  id: '/inventori/unggah',
+  path: '/inventori/unggah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventoriTambahRoute = AppInventoriTambahRouteImport.update({
+  id: '/inventori/tambah',
+  path: '/inventori/tambah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventoriIdRoute = AppInventoriIdRouteImport.update({
+  id: '/inventori/$id',
+  path: '/inventori/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHitungStokShelfRoute = AppHitungStokShelfRouteImport.update({
+  id: '/hitung-stok/$shelf',
+  path: '/hitung-stok/$shelf',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatatStokRiwayatRoute = AppCatatStokRiwayatRouteImport.update({
+  id: '/catat-stok/riwayat',
+  path: '/catat-stok/riwayat',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupplierIdIndexRoute = AppSupplierIdIndexRouteImport.update({
+  id: '/supplier/$id/',
+  path: '/supplier/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchaseOrderIdIndexRoute = AppPurchaseOrderIdIndexRouteImport.update({
+  id: '/purchase-order/$id/',
+  path: '/purchase-order/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSupplierIdUbahRoute = AppSupplierIdUbahRouteImport.update({
+  id: '/supplier/$id/ubah',
+  path: '/supplier/$id/ubah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchaseOrderIdUbahRoute = AppPurchaseOrderIdUbahRouteImport.update({
+  id: '/purchase-order/$id/ubah',
+  path: '/purchase-order/$id/ubah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchaseOrderIdTerimaRoute =
+  AppPurchaseOrderIdTerimaRouteImport.update({
+    id: '/purchase-order/$id/terima',
+    path: '/purchase-order/$id/terima',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
-  '/inventory': typeof AppInventoryRoute
-  '/purchase-orders': typeof AppPurchaseOrdersRoute
-  '/reports': typeof AppReportsRoute
-  '/settings': typeof AppSettingsRoute
-  '/suppliers': typeof AppSuppliersRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/$': typeof AppSplatRoute
+  '/bantuan': typeof AppBantuanRoute
+  '/batch': typeof AppBatchRoute
+  '/laporan': typeof AppLaporanRoute
+  '/pengaturan': typeof AppPengaturanRoute
+  '/catat-stok/riwayat': typeof AppCatatStokRiwayatRoute
+  '/hitung-stok/$shelf': typeof AppHitungStokShelfRoute
+  '/inventori/$id': typeof AppInventoriIdRoute
+  '/inventori/tambah': typeof AppInventoriTambahRoute
+  '/inventori/unggah': typeof AppInventoriUnggahRoute
+  '/pengguna/$id': typeof AppPenggunaIdRoute
+  '/pengguna/hak-akses': typeof AppPenggunaHakAksesRoute
+  '/purchase-order/buat': typeof AppPurchaseOrderBuatRoute
+  '/supplier/tambah': typeof AppSupplierTambahRoute
+  '/catat-stok/': typeof AppCatatStokIndexRoute
+  '/inventori/': typeof AppInventoriIndexRoute
+  '/pengguna/': typeof AppPenggunaIndexRoute
+  '/purchase-order/': typeof AppPurchaseOrderIndexRoute
+  '/supplier/': typeof AppSupplierIndexRoute
+  '/purchase-order/$id/terima': typeof AppPurchaseOrderIdTerimaRoute
+  '/purchase-order/$id/ubah': typeof AppPurchaseOrderIdUbahRoute
+  '/supplier/$id/ubah': typeof AppSupplierIdUbahRoute
+  '/purchase-order/$id/': typeof AppPurchaseOrderIdIndexRoute
+  '/supplier/$id/': typeof AppSupplierIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/inventory': typeof AppInventoryRoute
-  '/purchase-orders': typeof AppPurchaseOrdersRoute
-  '/reports': typeof AppReportsRoute
-  '/settings': typeof AppSettingsRoute
-  '/suppliers': typeof AppSuppliersRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/$': typeof AppSplatRoute
+  '/bantuan': typeof AppBantuanRoute
+  '/batch': typeof AppBatchRoute
+  '/laporan': typeof AppLaporanRoute
+  '/pengaturan': typeof AppPengaturanRoute
+  '/': typeof AppIndexRoute
+  '/catat-stok/riwayat': typeof AppCatatStokRiwayatRoute
+  '/hitung-stok/$shelf': typeof AppHitungStokShelfRoute
+  '/inventori/$id': typeof AppInventoriIdRoute
+  '/inventori/tambah': typeof AppInventoriTambahRoute
+  '/inventori/unggah': typeof AppInventoriUnggahRoute
+  '/pengguna/$id': typeof AppPenggunaIdRoute
+  '/pengguna/hak-akses': typeof AppPenggunaHakAksesRoute
+  '/purchase-order/buat': typeof AppPurchaseOrderBuatRoute
+  '/supplier/tambah': typeof AppSupplierTambahRoute
+  '/catat-stok': typeof AppCatatStokIndexRoute
+  '/inventori': typeof AppInventoriIndexRoute
+  '/pengguna': typeof AppPenggunaIndexRoute
+  '/purchase-order': typeof AppPurchaseOrderIndexRoute
+  '/supplier': typeof AppSupplierIndexRoute
+  '/purchase-order/$id/terima': typeof AppPurchaseOrderIdTerimaRoute
+  '/purchase-order/$id/ubah': typeof AppPurchaseOrderIdUbahRoute
+  '/supplier/$id/ubah': typeof AppSupplierIdUbahRoute
+  '/purchase-order/$id': typeof AppPurchaseOrderIdIndexRoute
+  '/supplier/$id': typeof AppSupplierIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
-  '/_app/inventory': typeof AppInventoryRoute
-  '/_app/purchase-orders': typeof AppPurchaseOrdersRoute
-  '/_app/reports': typeof AppReportsRoute
-  '/_app/settings': typeof AppSettingsRoute
-  '/_app/suppliers': typeof AppSuppliersRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/_app/$': typeof AppSplatRoute
+  '/_app/bantuan': typeof AppBantuanRoute
+  '/_app/batch': typeof AppBatchRoute
+  '/_app/laporan': typeof AppLaporanRoute
+  '/_app/pengaturan': typeof AppPengaturanRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/catat-stok/riwayat': typeof AppCatatStokRiwayatRoute
+  '/_app/hitung-stok/$shelf': typeof AppHitungStokShelfRoute
+  '/_app/inventori/$id': typeof AppInventoriIdRoute
+  '/_app/inventori/tambah': typeof AppInventoriTambahRoute
+  '/_app/inventori/unggah': typeof AppInventoriUnggahRoute
+  '/_app/pengguna/$id': typeof AppPenggunaIdRoute
+  '/_app/pengguna/hak-akses': typeof AppPenggunaHakAksesRoute
+  '/_app/purchase-order/buat': typeof AppPurchaseOrderBuatRoute
+  '/_app/supplier/tambah': typeof AppSupplierTambahRoute
+  '/_app/catat-stok/': typeof AppCatatStokIndexRoute
+  '/_app/inventori/': typeof AppInventoriIndexRoute
+  '/_app/pengguna/': typeof AppPenggunaIndexRoute
+  '/_app/purchase-order/': typeof AppPurchaseOrderIndexRoute
+  '/_app/supplier/': typeof AppSupplierIndexRoute
+  '/_app/purchase-order/$id/terima': typeof AppPurchaseOrderIdTerimaRoute
+  '/_app/purchase-order/$id/ubah': typeof AppPurchaseOrderIdUbahRoute
+  '/_app/supplier/$id/ubah': typeof AppSupplierIdUbahRoute
+  '/_app/purchase-order/$id/': typeof AppPurchaseOrderIdIndexRoute
+  '/_app/supplier/$id/': typeof AppSupplierIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
-    | '/inventory'
-    | '/purchase-orders'
-    | '/reports'
-    | '/settings'
-    | '/suppliers'
+    | '/lupa-kata-sandi'
+    | '/$'
+    | '/bantuan'
+    | '/batch'
+    | '/laporan'
+    | '/pengaturan'
+    | '/catat-stok/riwayat'
+    | '/hitung-stok/$shelf'
+    | '/inventori/$id'
+    | '/inventori/tambah'
+    | '/inventori/unggah'
+    | '/pengguna/$id'
+    | '/pengguna/hak-akses'
+    | '/purchase-order/buat'
+    | '/supplier/tambah'
+    | '/catat-stok/'
+    | '/inventori/'
+    | '/pengguna/'
+    | '/purchase-order/'
+    | '/supplier/'
+    | '/purchase-order/$id/terima'
+    | '/purchase-order/$id/ubah'
+    | '/supplier/$id/ubah'
+    | '/purchase-order/$id/'
+    | '/supplier/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/login'
-    | '/inventory'
-    | '/purchase-orders'
-    | '/reports'
-    | '/settings'
-    | '/suppliers'
+    | '/lupa-kata-sandi'
+    | '/$'
+    | '/bantuan'
+    | '/batch'
+    | '/laporan'
+    | '/pengaturan'
+    | '/'
+    | '/catat-stok/riwayat'
+    | '/hitung-stok/$shelf'
+    | '/inventori/$id'
+    | '/inventori/tambah'
+    | '/inventori/unggah'
+    | '/pengguna/$id'
+    | '/pengguna/hak-akses'
+    | '/purchase-order/buat'
+    | '/supplier/tambah'
+    | '/catat-stok'
+    | '/inventori'
+    | '/pengguna'
+    | '/purchase-order'
+    | '/supplier'
+    | '/purchase-order/$id/terima'
+    | '/purchase-order/$id/ubah'
+    | '/supplier/$id/ubah'
+    | '/purchase-order/$id'
+    | '/supplier/$id'
   id:
     | '__root__'
-    | '/'
     | '/_app'
     | '/login'
-    | '/_app/inventory'
-    | '/_app/purchase-orders'
-    | '/_app/reports'
-    | '/_app/settings'
-    | '/_app/suppliers'
+    | '/lupa-kata-sandi'
+    | '/_app/$'
+    | '/_app/bantuan'
+    | '/_app/batch'
+    | '/_app/laporan'
+    | '/_app/pengaturan'
+    | '/_app/'
+    | '/_app/catat-stok/riwayat'
+    | '/_app/hitung-stok/$shelf'
+    | '/_app/inventori/$id'
+    | '/_app/inventori/tambah'
+    | '/_app/inventori/unggah'
+    | '/_app/pengguna/$id'
+    | '/_app/pengguna/hak-akses'
+    | '/_app/purchase-order/buat'
+    | '/_app/supplier/tambah'
+    | '/_app/catat-stok/'
+    | '/_app/inventori/'
+    | '/_app/pengguna/'
+    | '/_app/purchase-order/'
+    | '/_app/supplier/'
+    | '/_app/purchase-order/$id/terima'
+    | '/_app/purchase-order/$id/ubah'
+    | '/_app/supplier/$id/ubah'
+    | '/_app/purchase-order/$id/'
+    | '/_app/supplier/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  LupaKataSandiRoute: typeof LupaKataSandiRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/lupa-kata-sandi': {
+      id: '/lupa-kata-sandi'
+      path: '/lupa-kata-sandi'
+      fullPath: '/lupa-kata-sandi'
+      preLoaderRoute: typeof LupaKataSandiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -140,73 +388,246 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/suppliers': {
-      id: '/_app/suppliers'
-      path: '/suppliers'
-      fullPath: '/suppliers'
-      preLoaderRoute: typeof AppSuppliersRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/settings': {
-      id: '/_app/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AppSettingsRouteImport
+    '/_app/pengaturan': {
+      id: '/_app/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AppPengaturanRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/reports': {
-      id: '/_app/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof AppReportsRouteImport
+    '/_app/laporan': {
+      id: '/_app/laporan'
+      path: '/laporan'
+      fullPath: '/laporan'
+      preLoaderRoute: typeof AppLaporanRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/purchase-orders': {
-      id: '/_app/purchase-orders'
-      path: '/purchase-orders'
-      fullPath: '/purchase-orders'
-      preLoaderRoute: typeof AppPurchaseOrdersRouteImport
+    '/_app/batch': {
+      id: '/_app/batch'
+      path: '/batch'
+      fullPath: '/batch'
+      preLoaderRoute: typeof AppBatchRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/inventory': {
-      id: '/_app/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof AppInventoryRouteImport
+    '/_app/bantuan': {
+      id: '/_app/bantuan'
+      path: '/bantuan'
+      fullPath: '/bantuan'
+      preLoaderRoute: typeof AppBantuanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/$': {
+      id: '/_app/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof AppSplatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/supplier/': {
+      id: '/_app/supplier/'
+      path: '/supplier'
+      fullPath: '/supplier/'
+      preLoaderRoute: typeof AppSupplierIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchase-order/': {
+      id: '/_app/purchase-order/'
+      path: '/purchase-order'
+      fullPath: '/purchase-order/'
+      preLoaderRoute: typeof AppPurchaseOrderIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengguna/': {
+      id: '/_app/pengguna/'
+      path: '/pengguna'
+      fullPath: '/pengguna/'
+      preLoaderRoute: typeof AppPenggunaIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventori/': {
+      id: '/_app/inventori/'
+      path: '/inventori'
+      fullPath: '/inventori/'
+      preLoaderRoute: typeof AppInventoriIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/catat-stok/': {
+      id: '/_app/catat-stok/'
+      path: '/catat-stok'
+      fullPath: '/catat-stok/'
+      preLoaderRoute: typeof AppCatatStokIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/supplier/tambah': {
+      id: '/_app/supplier/tambah'
+      path: '/supplier/tambah'
+      fullPath: '/supplier/tambah'
+      preLoaderRoute: typeof AppSupplierTambahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchase-order/buat': {
+      id: '/_app/purchase-order/buat'
+      path: '/purchase-order/buat'
+      fullPath: '/purchase-order/buat'
+      preLoaderRoute: typeof AppPurchaseOrderBuatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengguna/hak-akses': {
+      id: '/_app/pengguna/hak-akses'
+      path: '/pengguna/hak-akses'
+      fullPath: '/pengguna/hak-akses'
+      preLoaderRoute: typeof AppPenggunaHakAksesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengguna/$id': {
+      id: '/_app/pengguna/$id'
+      path: '/pengguna/$id'
+      fullPath: '/pengguna/$id'
+      preLoaderRoute: typeof AppPenggunaIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventori/unggah': {
+      id: '/_app/inventori/unggah'
+      path: '/inventori/unggah'
+      fullPath: '/inventori/unggah'
+      preLoaderRoute: typeof AppInventoriUnggahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventori/tambah': {
+      id: '/_app/inventori/tambah'
+      path: '/inventori/tambah'
+      fullPath: '/inventori/tambah'
+      preLoaderRoute: typeof AppInventoriTambahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventori/$id': {
+      id: '/_app/inventori/$id'
+      path: '/inventori/$id'
+      fullPath: '/inventori/$id'
+      preLoaderRoute: typeof AppInventoriIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hitung-stok/$shelf': {
+      id: '/_app/hitung-stok/$shelf'
+      path: '/hitung-stok/$shelf'
+      fullPath: '/hitung-stok/$shelf'
+      preLoaderRoute: typeof AppHitungStokShelfRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/catat-stok/riwayat': {
+      id: '/_app/catat-stok/riwayat'
+      path: '/catat-stok/riwayat'
+      fullPath: '/catat-stok/riwayat'
+      preLoaderRoute: typeof AppCatatStokRiwayatRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/supplier/$id/': {
+      id: '/_app/supplier/$id/'
+      path: '/supplier/$id'
+      fullPath: '/supplier/$id/'
+      preLoaderRoute: typeof AppSupplierIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchase-order/$id/': {
+      id: '/_app/purchase-order/$id/'
+      path: '/purchase-order/$id'
+      fullPath: '/purchase-order/$id/'
+      preLoaderRoute: typeof AppPurchaseOrderIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/supplier/$id/ubah': {
+      id: '/_app/supplier/$id/ubah'
+      path: '/supplier/$id/ubah'
+      fullPath: '/supplier/$id/ubah'
+      preLoaderRoute: typeof AppSupplierIdUbahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchase-order/$id/ubah': {
+      id: '/_app/purchase-order/$id/ubah'
+      path: '/purchase-order/$id/ubah'
+      fullPath: '/purchase-order/$id/ubah'
+      preLoaderRoute: typeof AppPurchaseOrderIdUbahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchase-order/$id/terima': {
+      id: '/_app/purchase-order/$id/terima'
+      path: '/purchase-order/$id/terima'
+      fullPath: '/purchase-order/$id/terima'
+      preLoaderRoute: typeof AppPurchaseOrderIdTerimaRouteImport
       parentRoute: typeof AppRoute
     }
   }
 }
 
 interface AppRouteChildren {
-  AppInventoryRoute: typeof AppInventoryRoute
-  AppPurchaseOrdersRoute: typeof AppPurchaseOrdersRoute
-  AppReportsRoute: typeof AppReportsRoute
-  AppSettingsRoute: typeof AppSettingsRoute
-  AppSuppliersRoute: typeof AppSuppliersRoute
+  AppSplatRoute: typeof AppSplatRoute
+  AppBantuanRoute: typeof AppBantuanRoute
+  AppBatchRoute: typeof AppBatchRoute
+  AppLaporanRoute: typeof AppLaporanRoute
+  AppPengaturanRoute: typeof AppPengaturanRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppCatatStokRiwayatRoute: typeof AppCatatStokRiwayatRoute
+  AppHitungStokShelfRoute: typeof AppHitungStokShelfRoute
+  AppInventoriIdRoute: typeof AppInventoriIdRoute
+  AppInventoriTambahRoute: typeof AppInventoriTambahRoute
+  AppInventoriUnggahRoute: typeof AppInventoriUnggahRoute
+  AppPenggunaIdRoute: typeof AppPenggunaIdRoute
+  AppPenggunaHakAksesRoute: typeof AppPenggunaHakAksesRoute
+  AppPurchaseOrderBuatRoute: typeof AppPurchaseOrderBuatRoute
+  AppSupplierTambahRoute: typeof AppSupplierTambahRoute
+  AppCatatStokIndexRoute: typeof AppCatatStokIndexRoute
+  AppInventoriIndexRoute: typeof AppInventoriIndexRoute
+  AppPenggunaIndexRoute: typeof AppPenggunaIndexRoute
+  AppPurchaseOrderIndexRoute: typeof AppPurchaseOrderIndexRoute
+  AppSupplierIndexRoute: typeof AppSupplierIndexRoute
+  AppPurchaseOrderIdTerimaRoute: typeof AppPurchaseOrderIdTerimaRoute
+  AppPurchaseOrderIdUbahRoute: typeof AppPurchaseOrderIdUbahRoute
+  AppSupplierIdUbahRoute: typeof AppSupplierIdUbahRoute
+  AppPurchaseOrderIdIndexRoute: typeof AppPurchaseOrderIdIndexRoute
+  AppSupplierIdIndexRoute: typeof AppSupplierIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppInventoryRoute: AppInventoryRoute,
-  AppPurchaseOrdersRoute: AppPurchaseOrdersRoute,
-  AppReportsRoute: AppReportsRoute,
-  AppSettingsRoute: AppSettingsRoute,
-  AppSuppliersRoute: AppSuppliersRoute,
+  AppSplatRoute: AppSplatRoute,
+  AppBantuanRoute: AppBantuanRoute,
+  AppBatchRoute: AppBatchRoute,
+  AppLaporanRoute: AppLaporanRoute,
+  AppPengaturanRoute: AppPengaturanRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppCatatStokRiwayatRoute: AppCatatStokRiwayatRoute,
+  AppHitungStokShelfRoute: AppHitungStokShelfRoute,
+  AppInventoriIdRoute: AppInventoriIdRoute,
+  AppInventoriTambahRoute: AppInventoriTambahRoute,
+  AppInventoriUnggahRoute: AppInventoriUnggahRoute,
+  AppPenggunaIdRoute: AppPenggunaIdRoute,
+  AppPenggunaHakAksesRoute: AppPenggunaHakAksesRoute,
+  AppPurchaseOrderBuatRoute: AppPurchaseOrderBuatRoute,
+  AppSupplierTambahRoute: AppSupplierTambahRoute,
+  AppCatatStokIndexRoute: AppCatatStokIndexRoute,
+  AppInventoriIndexRoute: AppInventoriIndexRoute,
+  AppPenggunaIndexRoute: AppPenggunaIndexRoute,
+  AppPurchaseOrderIndexRoute: AppPurchaseOrderIndexRoute,
+  AppSupplierIndexRoute: AppSupplierIndexRoute,
+  AppPurchaseOrderIdTerimaRoute: AppPurchaseOrderIdTerimaRoute,
+  AppPurchaseOrderIdUbahRoute: AppPurchaseOrderIdUbahRoute,
+  AppSupplierIdUbahRoute: AppSupplierIdUbahRoute,
+  AppPurchaseOrderIdIndexRoute: AppPurchaseOrderIdIndexRoute,
+  AppSupplierIdIndexRoute: AppSupplierIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  LupaKataSandiRoute: LupaKataSandiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
