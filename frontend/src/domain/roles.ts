@@ -42,7 +42,8 @@ export const rolesFor = (area: Area) => access[area];
 
 /** Area mana yang dibuka oleh sebuah alamat. Null berarti boleh dibuka siapa pun yang sudah masuk. */
 export function areaForPath(pathname: string): Area | null {
-  const path = pathname.replace(/\/+$/, "") || "/";
+  // Router tidak membedakan huruf besar, jadi pemeriksaan akses juga tidak.
+  const path = pathname.toLowerCase().replace(/\/+$/, "") || "/";
   if (path === "/") return "dashboard";
   if (path === "/inventori/tambah" || path === "/inventori/unggah") return "ubah-obat";
   if (path.startsWith("/inventori")) return "inventori";

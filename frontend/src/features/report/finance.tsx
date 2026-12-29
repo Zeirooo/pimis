@@ -27,8 +27,8 @@ function spendNote(data: ReportFinance): string {
   const orders = `${data.orderCount} PO`;
   const wholeMonth = data.from === `${today().slice(0, 7)}-01` && data.to === today();
   if (!wholeMonth || !data.spendPrevious) return orders;
-  const difference = data.spend - data.spendPrevious;
-  return `${orders}, ${difference < 0 ? "turun" : "naik"} ${formatRupiahShort(Math.abs(difference))} dari bulan lalu`;
+  // Bulan ini belum selesai, jadi angka bulan lalu ditampilkan apa adanya, bukan naik atau turun.
+  return `${orders}, bulan lalu ${formatRupiahShort(data.spendPrevious)}`;
 }
 
 const statsOf = (data: ReportFinance) => [

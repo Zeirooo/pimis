@@ -28,6 +28,7 @@ import { Logo } from "./logo";
 import { navFor, type NavItem } from "./nav";
 import { NotificationPanel } from "./notifications";
 import { SearchDialog } from "./search-dialog";
+import { SampleBadge } from "@/components/ui/sample-badge";
 import { useUser } from "./use-user";
 
 const isActive = (item: NavItem, path: string) =>
@@ -66,18 +67,6 @@ function SideLink({ item, path, badge }: { item: NavItem; path: string; badge: n
     </Link>
   );
 }
-
-const SampleBadge = () =>
-  isMockApi ? (
-    <Link
-      to="/pengaturan"
-      search={{ tab: "tampilan" }}
-      title="Yang tampil adalah data contoh, bukan catatan rumah sakit"
-      className="rounded-sm"
-    >
-      <Badge tone="info">Data contoh</Badge>
-    </Link>
-  ) : null;
 
 function useOnline() {
   return useSyncExternalStore(
@@ -122,7 +111,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const offline = online ? null : (
     <Banner tone="warning" icon={<WifiOff />} title="Kamu sedang offline" className="mb-5">
-      Yang tampil adalah data terakhir. Perubahan bisa disimpan lagi setelah tersambung.
+      Data di layar mungkin bukan yang terbaru. Perubahan bisa disimpan lagi setelah tersambung.
     </Banner>
   );
 

@@ -428,6 +428,13 @@ export const earlierDays: { offset: number; types: number; top: [string, number]
 
 /** Belanja bulan-bulan sebelumnya, dalam juta rupiah, dari yang paling lama. */
 export const monthlySpend = [18, 16, 21, 19, 23, 20, 17, 22, 24, 19, 26];
+/** Bagian tiap supplier dari belanja bulan-bulan lama. */
+export const spendShare: [string, number][] = [
+  ["kimia-farma", 0.36],
+  ["kalbe-farma", 0.29],
+  ["dexa-medica", 0.2],
+  ["sanbe-farma", 0.15],
+];
 /** Barang masuk sebelum jendela transaksi. Hari ke-, jumlah unit. */
 export const archivedIncoming: [number, number][] = [
   [-9, 1400],

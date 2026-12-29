@@ -1,3 +1,4 @@
+import { SampleBadge } from "./sample-badge";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, CircleAlert, RotateCw } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
@@ -34,9 +35,10 @@ export function PageHead({
           >
             <ArrowLeft className="size-5" aria-hidden />
           </Link>
-          <p aria-hidden className="type-h3 min-w-0 truncate">
+          <p aria-hidden className="type-h3 min-w-0 flex-1 truncate">
             {barTitle}
           </p>
+          <SampleBadge />
         </div>
       ) : null}
       <header className="mb-5 max-md:mb-4">

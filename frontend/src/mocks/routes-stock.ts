@@ -10,6 +10,7 @@ import type {
 import {
   dayOf,
   daysBetween,
+  formatDate,
   formatTime,
   now,
   shiftDay,
@@ -19,8 +20,8 @@ import {
 import { formatNumber, shortPoNumber } from "@/domain/format";
 import { isDraft } from "@/domain/purchase-order";
 import { rolesFor } from "@/domain/roles";
-import { allocateOutgoing, expiryGroup, StockError } from "@/domain/stock";
-import { medicineIdFor, type Db, type DbTransaction, type DbUser } from "./db";
+import { allocateOutgoing, expiryGroup, StockError, usableBatches } from "@/domain/stock";
+import { freeId, medicineIdFor, type Db, type DbTransaction, type DbUser } from "./db";
 import { demandSeries, lastOutgoingAt, outgoingOn, predictedAt, predictedOn } from "./demand";
 import * as seed from "./seed-data";
 import { HttpError, route } from "./server";
@@ -58,6 +59,10 @@ export function addToBatch(
     (b) => b.medicineId === medicineId && b.number.toLowerCase() === number.toLowerCase(),
   );
   if (existing) {
+    if (existing.expiresOn !== expiresOn) {
+      const text = `Batch ${existing.number} sudah tercatat kedaluwarsa ${formatDate(existing.expiresOn)}. Cek lagi kemasannya.`;
+      throw new HttpError(422, text);
+    }
     existing.quantity += quantity;
     return existing.id;
   }
@@ -178,15 +183,37 @@ function record(db: Db, user: DbUser, body: StockRecordInput) {
 function adjustBatches(db: Db, trx: DbTransaction, delta: number): DbTransaction["batches"] {
   const medicine = db.medicines.find((m) => m.id === trx.medicineId);
   if (delta >= 0) {
-    const target = trx.batches[0]?.batchId;
-    const batch =
-      db.batches.find((b) => b.id === target) ??
-      db.batches
-        .filter((b) => b.medicineId === trx.medicineId)
-        .sort((a, b) => b.expiresOn.localeCompare(a.expiresOn))[0];
-    if (!batch) throw new HttpError(409, "Batch catatan ini sudah tidak ada.");
-    batch.quantity += delta;
-    return [{ batchId: batch.id, quantity: delta }];
+    const returned: DbTransaction["batches"] = [];
+    let left = delta;
+    const give = (batchId: string, quantity: number) => {
+      const batch = db.batches.find((b) => b.id === batchId);
+      if (!batch || quantity <= 0) return;
+      batch.quantity += quantity;
+      left -= quantity;
+      returned.push({ batchId, quantity });
+    };
+    // Kembalikan ke batch asalnya, mulai dari yang terakhir diambil.
+    if (trx.type === "keluar") {
+      for (const part of [...trx.batches].reverse()) {
+        give(part.batchId, Math.min(part.quantity, left));
+      }
+    }
+    const fallback =
+      trx.batches[0]?.batchId ??
+      usableBatches(
+        db.batches
+          .filter((b) => b.medicineId === trx.medicineId)
+          .map((b) => ({ ...b, quantity: 1 })),
+        today(),
+      ).at(-1)?.id;
+    if (fallback) give(fallback, left);
+    if (left > 0) {
+      throw new HttpError(
+        409,
+        `${medicine?.name ?? "Obat"} belum punya batch yang bisa dipakai. Catat lewat Stok masuk dulu.`,
+      );
+    }
+    return returned;
   }
   try {
     const used = allocateOutgoing(
@@ -392,7 +419,7 @@ export const stockRoutes = [
   route("POST", "/api/medicines", editAccess, ({ db, user, body }) => {
     const input = body as MedicineInput;
     const fields = medicineFields(db, input);
-    const id = medicineIdFor(fields.sku);
+    const id = freeId(db.medicines, medicineIdFor(fields.sku));
     db.medicines.push({
       ...fields,
       id,
@@ -428,7 +455,7 @@ export const stockRoutes = [
       let supplier = db.suppliers.find((s) => s.name.toLowerCase() === row.supplier.toLowerCase());
       if (!supplier) {
         supplier = {
-          id: medicineIdFor(row.supplier),
+          id: freeId(db.suppliers, medicineIdFor(row.supplier)),
           name: row.supplier,
           contact: null,
           email: null,
@@ -439,9 +466,14 @@ export const stockRoutes = [
         };
         db.suppliers.push(supplier);
         suppliersAdded++;
+      } else if (!supplier.active) {
+        throw new HttpError(
+          422,
+          `${supplier.name} sedang nonaktif. Aktifkan dulu atau ganti di file.`,
+        );
       }
       const fields = medicineFields(db, { ...row, supplierId: supplier.id });
-      const id = medicineIdFor(fields.sku);
+      const id = freeId(db.medicines, medicineIdFor(fields.sku));
       db.medicines.push({
         ...fields,
         id,
@@ -450,7 +482,19 @@ export const stockRoutes = [
         addedOn: today(),
       });
       if (row.stock > 0) {
-        addToBatch(db, id, "STOK-AWAL", shiftDay(today(), 365), row.stock);
+        const batchId = addToBatch(db, id, "STOK-AWAL", shiftDay(today(), 365), row.stock);
+        addTransaction(db, {
+          type: "masuk",
+          at: now(),
+          medicineId: id,
+          quantity: row.stock,
+          place: "Stok awal dari file",
+          note: "",
+          userId: user.id,
+          correctionOf: null,
+          demand: false,
+          batches: [{ batchId, quantity: row.stock }],
+        });
       }
     }
     logActivity(db, user, `memasukkan ${rows.length} obat dari file`, now());
@@ -484,7 +528,7 @@ export const stockRoutes = [
     const quantity = batch.quantity;
     batch.quantity = 0;
     const at = now();
-    addTransaction(db, {
+    const trx = addTransaction(db, {
       type: "keluar",
       at,
       medicineId: medicine.id,
@@ -497,6 +541,7 @@ export const stockRoutes = [
       batches: [{ batchId: batch.id, quantity }],
     });
     db.destroyed.push({
+      transactionId: trx.id,
       day: today(),
       medicineId: medicine.id,
       quantity,
@@ -565,6 +610,7 @@ export const stockRoutes = [
         adjustBatches(db, trx, -trx.quantity);
       }
       db.transactions = db.transactions.filter((t) => t.id !== id);
+      db.destroyed = db.destroyed.filter((d) => d.transactionId !== id);
     }
     return null;
   }),
@@ -589,6 +635,12 @@ export const stockRoutes = [
     // Keluar lebih banyak berarti stok turun lagi, begitu juga masuk yang ternyata lebih sedikit.
     const stockDelta = trx.type === "keluar" ? -difference : difference;
     const batches = adjustBatches(db, trx, stockDelta);
+    const destroyed = db.destroyed.find((d) => d.transactionId === trx.id);
+    if (destroyed) {
+      destroyed.value = Math.round((destroyed.value / destroyed.quantity) * quantity);
+      destroyed.quantity = quantity;
+      if (quantity === 0) db.destroyed = db.destroyed.filter((d) => d !== destroyed);
+    }
     const at = now();
     addTransaction(db, {
       type: stockDelta < 0 ? "keluar" : "masuk",
@@ -636,7 +688,11 @@ export const stockRoutes = [
       const difference = line.counted - recorded;
       if (difference === 0) continue;
       changed++;
-      const stub = { medicineId: medicine.id, batches: [] } as unknown as DbTransaction;
+      const stub = {
+        type: "masuk",
+        medicineId: medicine.id,
+        batches: [],
+      } as unknown as DbTransaction;
       const batches = adjustBatches(db, stub, difference);
       addTransaction(db, {
         type: difference < 0 ? "keluar" : "masuk",

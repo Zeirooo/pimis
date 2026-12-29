@@ -111,7 +111,13 @@ export interface Db {
   sessions: { token: string; userId: string }[];
   tasksDone: Record<string, string>;
   activity: { id: string; userId: string; text: string; at: LocalDateTime }[];
-  destroyed: { day: DayString; medicineId: string; quantity: number; value: number }[];
+  destroyed: {
+    transactionId?: string;
+    day: DayString;
+    medicineId: string;
+    quantity: number;
+    value: number;
+  }[];
 }
 
 const VERSION = 1;
@@ -127,6 +133,12 @@ export const defaultNotifications = (): NotificationSettings => ({
 });
 
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+/** Id dibuat dari nama atau kode yang bisa berubah, jadi yang sudah terpakai diberi nomor. */
+export function freeId(list: { id: string }[], base: string): string {
+  let id = base;
+  for (let n = 2; list.some((item) => item.id === id); n++) id = `${base}-${n}`;
+  return id;
+}
 export const medicineIdFor = (sku: string) => slug(sku);
 export const userIdFor = (username: string) => username.replace(/\./g, "-");
 
@@ -698,6 +710,8 @@ export function getDb(): Db {
   if (stored && stored.baseDay === day0) return (memory = stored);
   if (stored?.touched) {
     memory = shiftDb(stored, daysBetween(stored.baseDay, day0));
+    // Tugas harian mulai lagi setiap hari.
+    memory.tasksDone = stored.blank ? {} : createDb(day0).tasksDone;
   } else {
     // Belum ada perubahan: buat ulang dari awal, sesi masuk tetap dipertahankan.
     memory = { ...createDb(day0), sessions: stored?.sessions ?? [] };

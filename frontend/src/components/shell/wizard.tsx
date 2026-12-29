@@ -1,3 +1,4 @@
+import { SampleBadge } from "@/components/ui/sample-badge";
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function Wizard({
             <X />
           </IconButton>
           <p className="type-h3 min-w-0 flex-1 truncate">{title}</p>
+          <SampleBadge />
           {headAction}
         </div>
         <ol

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAction } from "@/api/actions";
 import { ApiError } from "@/api/client";
 import { supplierQuery, suppliersQuery } from "@/api/queries";
+import { isDraft } from "@/domain/purchase-order";
 import type { SupplierDetail } from "@/api/types";
 import { Avatar } from "@/components/shell/avatar";
 import { NotFound } from "@/components/shell/states";
@@ -313,24 +314,31 @@ function Detail({ data }: { data: SupplierDetail }) {
 }
 
 function Deactivate({ data, onClose }: { data: SupplierDetail; onClose: () => void }) {
-  const { supplier: s, medicines } = data;
+  const { supplier: s, medicines, orders } = data;
   const { data: suppliers = [] } = useQuery(suppliersQuery());
   const deactivate = useAction("deactivateSupplier");
   const [moveTo, setMoveTo] = useState("");
   const [tried, setTried] = useState(false);
-  const count = medicines.length;
+  // Obat dan PO yang belum dikirim sama-sama butuh supplier baru.
+  const unsent = orders.filter((o) => isDraft(o.status) || o.status === "disetujui").length;
+  const moving = [
+    medicines.length ? `${medicines.length} obat` : "",
+    unsent ? `${unsent} PO yang belum dikirim` : "",
+  ]
+    .filter(Boolean)
+    .join(" dan ");
   return (
     <Confirm
       open
       onOpenChange={(open) => !open && onClose()}
       title={`Nonaktifkan ${s.name}?`}
       description="Tidak muncul lagi saat membuat PO. Riwayatnya tetap ada."
-      confirmLabel={count ? "Pindahkan dan nonaktifkan" : "Nonaktifkan"}
+      confirmLabel={moving ? "Pindahkan dan nonaktifkan" : "Nonaktifkan"}
       busy={deactivate.isPending}
       error={deactivate.error?.message}
       onConfirm={() => {
         setTried(true);
-        if (count && !moveTo) return;
+        if (moving && !moveTo) return;
         deactivate.mutate(
           { id: s.id, moveTo: moveTo || undefined },
           {
@@ -343,13 +351,13 @@ function Deactivate({ data, onClose }: { data: SupplierDetail; onClose: () => vo
       }}
     >
       <div className="grid gap-4">
-        {count ? (
+        {moving ? (
           <>
-            <Banner tone="warning" title={`${count} obat masih memakai supplier ini`}>
+            <Banner tone="warning" title={`${moving} masih memakai supplier ini`}>
               Pilih supplier pengganti dulu supaya saran pesan tetap berjalan.
             </Banner>
             <Field
-              label={`Pindahkan ${count} obat ke`}
+              label={`Pindahkan ${moving} ke`}
               error={tried && !moveTo ? "Pilih supplier pengganti." : undefined}
             >
               <Select value={moveTo} onChange={(event) => setMoveTo(event.target.value)}>

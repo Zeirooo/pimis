@@ -92,6 +92,9 @@ selalu diberi `kind: "prediksi"`; jangan mengisi celah data dengan angka karanga
 - `stock` tidak menghitung batch kedaluwarsa. Status: **kritis** di bawah `safetyStock`,
   **menipis** sampai 20% di atasnya, selebihnya **aman**.
 - `POST /api/transactions` menyimpan semua baris atau tidak sama sekali.
+- Nomor batch yang sudah tercatat dengan tanggal kedaluwarsa lain ditolak dengan 422.
+- Koreksi stok keluar mengembalikan jumlah ke batch asal tiap bagiannya.
+- `id` obat, supplier, dan pengguna tidak pernah dipakai ulang walaupun SKU atau namanya berubah.
 - Stok keluar tanpa `batchId` mengambil batch yang paling cepat kedaluwarsa. Batch kedaluwarsa
   tidak pernah dipakai, dan stok tidak boleh minus.
 - Koreksi menambah catatan baru yang merujuk `correctionOf`. Catatan lama tidak diubah.
@@ -118,16 +121,17 @@ Perpindahan di luar urutan ini dijawab 409.
 - `unitPrice` di setiap item adalah harga saat PO dibuat, bukan harga obat sekarang.
 - `send` mengirim email ke kontak supplier. Status baru berubah setelah emailnya diterima layanan email.
 - `receive` menambah stok dan batch dalam satu transaksi database.
+- Belanja untuk PO `selesai` dihitung dari jumlah yang diterima, bukan yang dipesan.
 
 ## Supplier
 
-| Permintaan                                         | Peran          | Isi             | Jawaban                                               |
-| -------------------------------------------------- | -------------- | --------------- | ----------------------------------------------------- |
-| `GET /api/suppliers`                               | semua          |                 | `Supplier[]`                                          |
-| `GET /api/suppliers/{id}`                          | manajer, admin |                 | `SupplierDetail`                                      |
-| `POST /api/suppliers`, `PATCH /api/suppliers/{id}` | manajer, admin | `SupplierInput` | `Supplier`                                            |
-| `POST /api/suppliers/{id}/deactivate`              | manajer, admin | `{moveTo?}`     | `Supplier`; `moveTo` supplier pengganti untuk obatnya |
-| `POST /api/suppliers/{id}/activate`                | manajer, admin |                 | `Supplier`                                            |
+| Permintaan                                         | Peran          | Isi             | Jawaban                                                             |
+| -------------------------------------------------- | -------------- | --------------- | ------------------------------------------------------------------- |
+| `GET /api/suppliers`                               | semua          |                 | `Supplier[]`                                                        |
+| `GET /api/suppliers/{id}`                          | manajer, admin |                 | `SupplierDetail`                                                    |
+| `POST /api/suppliers`, `PATCH /api/suppliers/{id}` | manajer, admin | `SupplierInput` | `Supplier`                                                          |
+| `POST /api/suppliers/{id}/deactivate`              | manajer, admin | `{moveTo?}`     | `Supplier`; `moveTo` pengganti untuk obat dan PO yang belum dikirim |
+| `POST /api/suppliers/{id}/activate`                | manajer, admin |                 | `Supplier`                                                          |
 
 ## Laporan
 

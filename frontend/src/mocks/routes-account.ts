@@ -1,7 +1,7 @@
 import type { Notification, SearchResults, Session } from "@/api/types";
 import { now, today } from "@/domain/dates";
 import { canOpen, rolesFor, type Role } from "@/domain/roles";
-import { resetDb, userIdFor, defaultNotifications, type Db, type DbUser } from "./db";
+import { freeId, resetDb, userIdFor, defaultNotifications, type Db, type DbUser } from "./db";
 import { Discard, HttpError, route } from "./server";
 import { activeMedicines, findOr404, logActivity, notify, publicUser } from "./views";
 
@@ -23,7 +23,8 @@ const visibleNotifications = (db: Db, user: DbUser): Notification[] =>
     .filter(
       (n) =>
         n.roles.includes(user.role) &&
-        user.notifications[n.topic].app &&
+        // Permintaan kata sandi selalu sampai ke admin, tidak ikut pengaturan draf PO.
+        (user.notifications[n.topic].app || n.to.startsWith("/pengguna/")) &&
         // Undangan kerja untuk orang lain tidak perlu dilihat pembuatnya sendiri.
         n.at <= now(),
     )
@@ -93,7 +94,12 @@ export const accountRoutes = [
     const id = demoUsers[body.role as Role];
     if (!id) throw new HttpError(422, "Pilih salah satu akun contoh.");
     const user = findOr404(db.users, id, "Akun");
-    user.active = true;
+    if (!user.active) {
+      throw new HttpError(
+        403,
+        "Akun contoh ini dinonaktifkan admin. Aktifkan lagi lewat akun Admin.",
+      );
+    }
     return openSession(db, user);
   }),
   route("POST", "/api/auth/logout", "semua", ({ db, token }) => {
@@ -101,7 +107,13 @@ export const accountRoutes = [
     return null;
   }),
   route("POST", "/api/auth/forgot-password", "umum", ({ db, body }) => {
-    const user = db.users.find((u) => u.username === String(body.username ?? "").trim());
+    const user = db.users.find(
+      (u) =>
+        u.username ===
+        String(body.username ?? "")
+          .trim()
+          .toLowerCase(),
+    );
     // Jawabannya sama walaupun akunnya tidak ada, supaya nama pengguna tidak bisa ditebak.
     if (user?.active && !user.passwordRequestedAt) {
       user.passwordRequestedAt = now();
@@ -218,7 +230,7 @@ export const accountRoutes = [
     if (!["manajer", "staf", "admin"].includes(body.role)) fields.role = "Pilih peran.";
     if (Object.keys(fields).length) throw new HttpError(422, "Periksa isian undangan.", fields);
     const created: DbUser = {
-      id: userIdFor(username),
+      id: freeId(db.users, userIdFor(username)),
       name,
       username,
       email,

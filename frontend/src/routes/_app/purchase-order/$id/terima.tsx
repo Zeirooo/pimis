@@ -89,7 +89,9 @@ function Receive({ current }: { current: PurchaseOrder }) {
 
   const close = () => void navigate({ to: "/purchase-order/$id", params: { id: order.id } });
 
-  if (!result && !statusAllows(current.status, "terima")) {
+  // Selama menyimpan, status PO bisa sudah berubah sebelum hasilnya ditampilkan.
+  const saving = receive.isPending || receive.isSuccess;
+  if (!result && !saving && !statusAllows(current.status, "terima")) {
     return (
       <main className="mx-auto w-full max-w-[760px] p-6">
         <Banner

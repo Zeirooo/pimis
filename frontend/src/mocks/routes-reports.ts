@@ -1,6 +1,6 @@
 import type { PredictionRow, ReportFinance, ReportPrediction, ReportSummary } from "@/api/types";
 import { dayOf, daysBetween, eachDay, shiftDay, today, type DayString } from "@/domain/dates";
-import { isDraft, poTotal } from "@/domain/purchase-order";
+import { isDraft, orderSpend } from "@/domain/purchase-order";
 import { rolesFor } from "@/domain/roles";
 import { expiryGroup } from "@/domain/stock";
 import type { Db } from "./db";
@@ -24,7 +24,8 @@ function period(query: URLSearchParams): { from: DayString; to: DayString } {
   if (from > to) throw new HttpError(422, "Tanggal awal harus sebelum tanggal akhir.");
   if (daysBetween(from, to) > 366)
     throw new HttpError(422, "Pilih periode paling lama satu tahun.");
-  return { from, to: to > today() ? today() : to };
+  const clamp = (day: DayString) => (day > today() ? today() : day);
+  return { from: clamp(from), to: clamp(to) };
 }
 
 /** Periode pembanding: tanggal yang sama bulan sebelumnya. */
@@ -35,6 +36,13 @@ function previousMonth(day: DayString): DayString {
   const year = m === 1 ? y - 1 : y;
   return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
 }
+
+const monthEnd = (month: string): DayString => {
+  const [y = 0, m = 0] = month.split("-").map(Number);
+  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+};
+/** Rata-rata nilai satu PO lama, untuk memperkirakan jumlahnya di data contoh. */
+const ARCHIVED_ORDER_VALUE = 3_600_000;
 
 const sumOut = (db: Db, from: DayString, to: DayString) =>
   eachDay(from, to).reduce((total, day) => total + outgoingTotal(db, day), 0);
@@ -78,12 +86,19 @@ export const reportRoutes = [
       .sort((a, b) => b[1] - a[1]);
     const rest =
       sorted.slice(5).reduce((sum, [, q]) => sum + q, 0) + (categories.get("Lainnya") ?? 0);
-    const outs = db.blank
-      ? []
-      : seed.stockouts.filter(([offset]) => {
-          const day = shiftDay(today(), offset);
-          return day >= from && day <= to;
-        });
+    // Kosong dari riwayat lama, ditambah catatan yang membuat stok habis di periode ini.
+    const outs = new Set<string>();
+    if (!db.blank) {
+      for (const [offset, sku] of seed.stockouts) {
+        const day = shiftDay(today(), offset);
+        const id = db.medicines.find((m) => m.sku === sku)?.id;
+        if (id && day >= from && day <= to) outs.add(`${id}|${day}`);
+      }
+    }
+    for (const t of db.transactions) {
+      const day = dayOf(t.at);
+      if (t.stockAfter === 0 && day >= from && day <= to) outs.add(`${t.medicineId}|${day}`);
+    }
     return {
       from,
       to,
@@ -94,7 +109,10 @@ export const reportRoutes = [
       outgoing,
       outgoingChange: change(outgoing, sumOut(db, previous.from, previous.to)),
       criticalNow: activeMedicines(db).filter((m) => m.status === "kritis").length,
-      stockouts: { medicines: new Set(outs.map(([, sku]) => sku)).size, days: outs.length },
+      stockouts: {
+        medicines: new Set([...outs].map((key) => key.split("|")[0])).size,
+        days: outs.size,
+      },
       daily: eachDay(from, to).map((day) => ({
         day,
         kind: day === today() ? "hari-ini" : "tercatat",
@@ -170,18 +188,30 @@ export const reportRoutes = [
     const inPeriod = within(from, to);
     const destroyed = db.destroyed.filter((d) => d.day >= from && d.day <= to);
     const monthly: ReportFinance["monthly"] = [];
+    const archived = { spend: 0, count: 0 };
     let cursor = month;
     for (let i = 0; i < 12; i++) {
       const own = committed
         .filter((o) => o.createdAt.slice(0, 7) === cursor)
-        .reduce((sum, o) => sum + poTotal(o.items), 0);
+        .reduce((sum, o) => sum + orderSpend(o), 0);
       const history = i === 0 || db.blank ? 0 : (seed.monthlySpend.at(-i) ?? 0) * 1_000_000;
       monthly.unshift({ month: `${cursor}-01`, amount: Math.max(own, history), current: i === 0 });
+      // PO lama hanya tersimpan sebagai jumlah per bulan. Ambil bagian yang masuk periode ini.
+      const length = daysBetween(`${cursor}-01`, monthEnd(cursor)) + 1;
+      const start = from > `${cursor}-01` ? from : `${cursor}-01`;
+      const end = to < monthEnd(cursor) ? to : monthEnd(cursor);
+      const share = Math.max(0, daysBetween(start, end) + 1) / length;
+      const missing = Math.max(0, history - own) * share;
+      archived.spend += missing;
+      archived.count += Math.round(missing / ARCHIVED_ORDER_VALUE);
       cursor = previousMonth(`${cursor}-01`).slice(0, 7);
     }
     const suppliers = new Map<string, number>();
+    if (archived.spend > 0) {
+      for (const [id, part] of seed.spendShare) suppliers.set(id, archived.spend * part);
+    }
     for (const o of inPeriod) {
-      suppliers.set(o.supplierId, (suppliers.get(o.supplierId) ?? 0) + poTotal(o.items));
+      suppliers.set(o.supplierId, (suppliers.get(o.supplierId) ?? 0) + orderSpend(o));
     }
     return {
       from,
@@ -189,8 +219,8 @@ export const reportRoutes = [
       available: db.medicines.some((m) => m.unitPrice),
       stockValue: inStock.reduce((sum, b) => sum + b.quantity * price(b.medicineId), 0),
       medicineCount: db.medicines.filter((m) => m.active).length,
-      spend: inPeriod.reduce((sum, o) => sum + poTotal(o.items), 0),
-      orderCount: inPeriod.length,
+      spend: archived.spend + inPeriod.reduce((sum, o) => sum + orderSpend(o), 0),
+      orderCount: archived.count + inPeriod.length,
       spendPrevious: monthly.at(-2)?.amount ?? 0,
       expiringValue: expiring.reduce((sum, b) => sum + b.quantity * price(b.medicineId), 0),
       expiringBatches: expiring.length,

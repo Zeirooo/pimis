@@ -181,6 +181,90 @@ describe("catat stok", () => {
   });
 });
 
+describe("perbaikan dari tinjauan kode", () => {
+  const input = (sku: string) => ({
+    name: `Obat ${sku}`,
+    sku,
+    unitPrice: null,
+    category: "Lainnya",
+    unit: "tablet",
+    safetyStock: 5,
+    supplierId: getDb().suppliers.find((s) => s.active)!.id,
+  });
+  const batchesOf = (id: string) =>
+    getDb()
+      .batches.filter((b) => b.medicineId === id)
+      .map((b) => [b.id, b.quantity]);
+
+  it("koreksi ke nol mengembalikan isi tiap batch asalnya", async () => {
+    const before = batchesOf("med-4412");
+    const { ids } = await keluar("med-4412", 8);
+    expect(getDb().transactions.find((t) => t.id === ids[0])!.batches.length).toBeGreaterThan(1);
+    await actions.correctTransaction({ id: ids[0]!, quantity: 0, reason: "Salah catat" });
+    expect(batchesOf("med-4412")).toEqual(before);
+  });
+
+  it("nomor batch lama dengan kedaluwarsa berbeda ditolak", async () => {
+    const batch = getDb().batches.find((b) => b.medicineId === "med-1023")!;
+    const run = actions.recordStock({
+      type: "masuk",
+      place: "Hibah",
+      day: today(),
+      note: "",
+      entries: [
+        {
+          medicineId: "med-1023",
+          quantity: 5,
+          batchNumber: batch.number,
+          expiresOn: shiftDay(batch.expiresOn, 30),
+        },
+      ],
+    });
+    expect((await fails(run)).message).toContain("sudah tercatat kedaluwarsa");
+  });
+
+  it("obat baru dengan SKU bekas tidak menimpa obat lama", async () => {
+    const first = await actions.createMedicine(input("TES-1"));
+    await actions.updateMedicine({ id: first.id, ...input("TES-2") });
+    const second = await actions.createMedicine(input("TES-1"));
+    expect(second.id).not.toBe(first.id);
+  });
+
+  it("menonaktifkan supplier ikut memindahkan PO yang belum dikirim", async () => {
+    const draft = getDb().orders.find((o) => o.status.startsWith("draf"))!;
+    const target = getDb().suppliers.find((s) => s.active && s.id !== draft.supplierId)!;
+    await actions.deactivateSupplier({ id: draft.supplierId, moveTo: target.id });
+    expect(getDb().orders.find((o) => o.id === draft.id)!.supplierId).toBe(target.id);
+  });
+
+  it("belanja bulan lalu sama dengan batang grafiknya", async () => {
+    const end = shiftDay(`${today().slice(0, 7)}-01`, -1);
+    const data = await api<ReportFinance>(
+      `/api/reports/finance?from=${end.slice(0, 7)}-01&to=${end}`,
+    );
+    expect(data.spend).toBeCloseTo(data.monthly.at(-2)!.amount, 0);
+    const parts = data.bySupplier.reduce((sum, s) => sum + s.amount, 0);
+    expect(parts).toBeCloseTo(data.spend, 0);
+  });
+
+  it("tugas harian mulai lagi di hari berikutnya", async () => {
+    await actions.saveStockCount({ shelf: "b", reason: "", lines: [] });
+    expect(getDb().tasksDone.hitung).toBeDefined();
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 86_400_000 });
+    try {
+      expect(getDb().tasksDone.hitung).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("akun contoh yang dinonaktifkan admin tidak bisa masuk", async () => {
+    await as("admin");
+    await actions.updateUser({ id: "dimas-arya", active: false });
+    expect((await fails(actions.demoLogin("staf"))).status).toBe(403);
+  });
+});
+
 const send = (id: string) => actions.sendOrder({ id, subject: "PO", message: "" });
 
 describe("purchase order", () => {

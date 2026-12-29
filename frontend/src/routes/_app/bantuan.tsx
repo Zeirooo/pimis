@@ -1,3 +1,4 @@
+import { isMockApi } from "@/api/client";
 import { createFileRoute } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { Avatar } from "@/components/shell/avatar";
@@ -80,20 +81,23 @@ function HelpPage() {
             {user.role === "admin" ? null : (
               <Card>
                 <CardHead title="Masih bingung?" description="Hubungi admin sistem di jam kerja." />
-                <div className={cardBody}>
-                  <div className="mb-2 flex items-center gap-3">
-                    <Avatar name="Wulan Sasmita" soft />
-                    <div>
-                      <p className="type-small font-semibold">Wulan Sasmita</p>
-                      <p className="type-label text-muted">Admin sistem</p>
+                {/* Kontak ini milik data contoh, jadi tidak boleh tampil dengan backend asli. */}
+                {isMockApi ? (
+                  <div className={cardBody}>
+                    <div className="mb-2 flex items-center gap-3">
+                      <Avatar name="Wulan Sasmita" soft />
+                      <div>
+                        <p className="type-small font-semibold">Wulan Sasmita</p>
+                        <p className="type-label text-muted">Admin sistem</p>
+                      </div>
                     </div>
+                    <dl>
+                      <DataRow label="Telepon">
+                        <a href="tel:081344027196">0813-4402-7196</a>
+                      </DataRow>
+                    </dl>
                   </div>
-                  <dl>
-                    <DataRow label="Telepon">
-                      <a href="tel:081344027196">0813-4402-7196</a>
-                    </DataRow>
-                  </dl>
-                </div>
+                ) : null}
               </Card>
             )}
             <Card className="max-md:hidden">

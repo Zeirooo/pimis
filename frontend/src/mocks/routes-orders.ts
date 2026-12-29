@@ -3,6 +3,7 @@ import { dayOf, now, shiftDay, today } from "@/domain/dates";
 import { firstName, formatNumber, formatRupiah, shortPoNumber } from "@/domain/format";
 import {
   isDraft,
+  orderSpend,
   poTotal,
   roleMay,
   statusAfterReceiving,
@@ -10,7 +11,7 @@ import {
   type PoAction,
 } from "@/domain/purchase-order";
 import { rolesFor } from "@/domain/roles";
-import type { Db, DbOrder, DbUser } from "./db";
+import { freeId, medicineIdFor, type Db, type DbOrder, type DbUser } from "./db";
 import { addToBatch, addTransaction } from "./routes-stock";
 import { HttpError, route } from "./server";
 import {
@@ -147,6 +148,7 @@ export const orderRoutes = [
     const order = findOr404(db.orders, params.id!, "Purchase order");
     guard(user, order, "ubah");
     order.items = orderItems(db, order.supplierId, body.items);
+    logActivity(db, user, `mengubah ${shortPoNumber(order.number)}`, now());
     return viewOrder(db, order);
   }),
   route("POST", "/api/purchase-orders/:id/approve", poAccess, ({ db, user, params }) => {
@@ -296,8 +298,7 @@ export const orderRoutes = [
       ordersThisMonth: orders.filter((o) => o.createdAt.slice(0, 7) === today().slice(0, 7)).length,
       onTime: supplier.history.onTime + onTime.length,
       deliveries: supplier.history.deliveries + received.length,
-      spendThisYear:
-        supplier.history.spend + committed.reduce((sum, o) => sum + poTotal(o.items), 0),
+      spendThisYear: supplier.history.spend + committed.reduce((sum, o) => sum + orderSpend(o), 0),
       orders: [...orders]
         .sort((a, b) => b.number.localeCompare(a.number))
         .map((o) => ({
@@ -318,7 +319,7 @@ export const orderRoutes = [
   route("POST", "/api/suppliers", supplierAccess, ({ db, user, body }) => {
     const input = body as SupplierInput;
     const fields = supplierFields(db, input);
-    const id = fields.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const id = freeId(db.suppliers, medicineIdFor(fields.name));
     db.suppliers.push({
       ...fields,
       id,
@@ -346,7 +347,11 @@ export const orderRoutes = [
   route("POST", "/api/suppliers/:id/deactivate", supplierAccess, ({ db, params, body }) => {
     const supplier = findOr404(db.suppliers, params.id!, "Supplier");
     const supplied = db.medicines.filter((m) => m.active && m.supplierId === supplier.id);
-    if (supplied.length > 0) {
+    // PO yang belum dikirim ikut pindah, supaya masih bisa diubah dan tidak terkirim ke supplier nonaktif.
+    const unsent = db.orders.filter(
+      (o) => o.supplierId === supplier.id && (isDraft(o.status) || o.status === "disetujui"),
+    );
+    if (supplied.length > 0 || unsent.length > 0) {
       const target = db.suppliers.find((s) => s.id === body.moveTo && s.active);
       if (!target || target.id === supplier.id) {
         throw new HttpError(422, "Pilih supplier pengganti dulu.", {
@@ -354,6 +359,7 @@ export const orderRoutes = [
         });
       }
       for (const medicine of supplied) medicine.supplierId = target.id;
+      for (const order of unsent) order.supplierId = target.id;
     }
     supplier.active = false;
     return viewSupplier(db, supplier);

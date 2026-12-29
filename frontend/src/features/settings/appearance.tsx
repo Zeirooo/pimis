@@ -60,7 +60,7 @@ function DemoData() {
     <Card>
       <CardHead
         title="Data contoh"
-        description="Semua angka di aplikasi ini contoh dan hanya tersimpan di browser ini."
+        description="Semua angka di aplikasi ini contoh dan hanya tersimpan di browser ini. Tanggalnya ikut bergeser setiap hari supaya selalu terasa baru."
       />
       <div className={`${cardBody} flex flex-wrap gap-2.5`}>
         <Button onClick={() => setAsk("contoh")}>Kembalikan data contoh</Button>

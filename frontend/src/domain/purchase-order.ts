@@ -58,6 +58,15 @@ export function statusAfterReceiving(
 export const poTotal = (items: { quantity: number; unitPrice: number }[]) =>
   items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
+/** Belanja yang benar-benar terjadi: sisa yang dibatalkan saat PO ditutup tidak dihitung. */
+export const orderSpend = (order: {
+  status: PoStatus;
+  items: { quantity: number; received: number; unitPrice: number }[];
+}) =>
+  order.status === "selesai"
+    ? order.items.reduce((sum, item) => sum + item.received * item.unitPrice, 0)
+    : poTotal(order.items);
+
 export const rejectReasons = [
   "Jumlah terlalu besar",
   "Belum mendesak",

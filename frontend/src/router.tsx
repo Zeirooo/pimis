@@ -30,8 +30,8 @@ export function getRouter() {
     defaultOptions: {
       queries: {
         staleTime: 15_000,
-        // API tiruan tetap menjawab walaupun jaringan mati.
-        networkMode: isMockApi ? "always" : "online",
+        // Tetap dicoba walaupun offline, supaya halaman menampilkan "Coba lagi", bukan menunggu terus.
+        networkMode: "always",
         retry: (count, error) =>
           count < 1 && error instanceof ApiError && (error.status === 0 || error.status >= 500),
       },

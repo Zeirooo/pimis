@@ -140,6 +140,7 @@ describe("hak akses", () => {
   });
 
   it("mengenali alamat", () => {
+    expect(areaForPath("/Laporan")).toBe("laporan");
     expect(areaForPath("/laporan/")).toBe("laporan");
     expect(areaForPath("/inventori/tambah")).toBe("ubah-obat");
     expect(areaForPath("/inventori/med-4412")).toBe("inventori");
