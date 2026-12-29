@@ -1,49 +1,100 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { createLink } from "@tanstack/react-router";
 import { cva, type VariantProps } from "class-variance-authority";
+import { LoaderCircle } from "lucide-react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { cn } from "@/lib/cn";
 
-import { cn } from "@/lib/utils";
-
-const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+export const buttonStyle = cva(
+  "pressable relative inline-flex shrink-0 items-center justify-center gap-2 rounded-md border font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        primary:
+          "border-brand bg-brand text-on-brand hover:border-brand-hover hover:bg-brand-hover",
+        secondary: "border-line bg-surface text-fg hover:border-line-input hover:bg-subtle",
+        accent:
+          "border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover",
+        danger:
+          "border-danger bg-danger text-on-danger hover:border-danger-hover hover:bg-danger-hover",
+        quiet: "border-transparent bg-transparent text-link hover:bg-subtle",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        s: "h-8 px-2.5 type-label max-md:h-11 max-md:px-3.5",
+        m: "h-10 px-3.5 type-small max-md:h-11",
+        l: "h-12 px-[18px] type-body",
       },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
+    defaultVariants: { variant: "secondary", size: "m" },
   },
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
-  asChild?: boolean;
+type Style = VariantProps<typeof buttonStyle>;
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Style {
+  icon?: ReactNode;
+  /** Sedang menyimpan. Tombol tidak bisa ditekan dua kali. */
+  busy?: boolean;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props} />
-    );
-  },
-);
-Button.displayName = "Button";
+export function Button({
+  variant,
+  size,
+  icon,
+  busy,
+  className,
+  children,
+  disabled,
+  type = "button",
+  ...props
+}: ButtonProps) {
+  return (
+    <button
+      type={type}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
+      className={cn(buttonStyle({ variant, size }), className)}
+      {...props}
+    >
+      {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : icon}
+      {children}
+    </button>
+  );
+}
 
-export { Button, buttonVariants };
+interface AnchorProps extends AnchorHTMLAttributes<HTMLAnchorElement>, Style {
+  icon?: ReactNode;
+  ref?: Ref<HTMLAnchorElement>;
+}
+
+function ButtonAnchor({ variant, size, icon, className, children, ...props }: AnchorProps) {
+  return (
+    <a className={cn(buttonStyle({ variant, size }), className)} {...props}>
+      {icon}
+      {children}
+    </a>
+  );
+}
+
+/** Tautan yang tampil seperti tombol. */
+export const ButtonLink = createLink(ButtonAnchor);
+
+interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> {
+  label: string;
+  ref?: Ref<HTMLButtonElement>;
+}
+
+export function IconButton({ label, className, type = "button", ...props }: IconButtonProps) {
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "pressable relative inline-flex size-10 shrink-0 items-center justify-center rounded-md text-fg hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40 max-md:size-11 [&_svg]:size-5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
