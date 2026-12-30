@@ -1,32 +1,63 @@
-import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { ReactNode } from "react";
+import { poStatusLabel, type PoStatus } from "@/domain/purchase-order";
+import { statusLabel, type StockStatus } from "@/domain/stock";
+import { cn } from "@/lib/cn";
 
-import { cn } from "@/lib/utils";
+export type Tone = "neutral" | "danger" | "warning" | "success" | "info" | "brand";
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
-        outline: "text-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
+export const toneStyle: Record<Tone, string> = {
+  neutral: "bg-subtle text-fg",
+  danger: "bg-danger-soft text-fg-danger",
+  warning: "bg-warning-soft text-fg-warning",
+  success: "bg-success-soft text-fg-success",
+  info: "bg-info-soft text-fg-info",
+  brand: "bg-brand-soft text-on-brand-soft",
+};
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof badgeVariants> {}
-
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+export function Badge({
+  tone = "neutral",
+  className,
+  children,
+}: {
+  tone?: Tone;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        "type-label inline-flex h-[26px] shrink-0 items-center rounded-sm px-2 font-semibold whitespace-nowrap",
+        toneStyle[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
-export { Badge, badgeVariants };
+const stockTone: Record<StockStatus, Tone> = {
+  kritis: "danger",
+  menipis: "warning",
+  aman: "success",
+};
+export const StockBadge = ({ status }: { status: StockStatus }) => (
+  <Badge tone={stockTone[status]}>{statusLabel[status]}</Badge>
+);
+
+const poTone: Record<PoStatus, Tone> = {
+  "draf-sistem": "neutral",
+  "draf-manual": "neutral",
+  disetujui: "info",
+  terkirim: "info",
+  "menunggu-susulan": "warning",
+  ditolak: "danger",
+  selesai: "success",
+};
+export const PoBadge = ({ status }: { status: PoStatus }) => (
+  <Badge tone={poTone[status]}>{poStatusLabel[status]}</Badge>
+);
+
+export const ActiveBadge = ({ active }: { active: boolean }) => (
+  <Badge tone={active ? "success" : "neutral"}>{active ? "Aktif" : "Nonaktif"}</Badge>
+);
