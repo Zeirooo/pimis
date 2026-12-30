@@ -93,7 +93,12 @@ function LoginPage() {
       ) : search.alasan === "sesi" ? (
         <Banner title="Sesimu sudah berakhir">Masuk lagi untuk melanjutkan.</Banner>
       ) : null}
-      <form ref={form} noValidate onSubmit={submit} className="grid gap-4">
+      <form
+        ref={form}
+        noValidate
+        onSubmit={submit}
+        className="grid gap-4 [@media(max-height:760px)]:gap-3"
+      >
         <Field label="Nama pengguna" error={errors.username}>
           <Input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} />
         </Field>
@@ -116,7 +121,7 @@ function LoginPage() {
       </form>
       <p className="type-label text-muted">Belum punya akun? Hubungi admin sistem, ext. 104.</p>
       {isMockApi ? (
-        <div className="grid gap-3 border-t border-line pt-5">
+        <div className="grid gap-3 border-t border-line pt-5 [@media(max-height:760px)]:pt-3">
           <div>
             <h2 className="type-small font-semibold">Coba dengan akun contoh</h2>
             <p className="type-label text-muted">
@@ -124,7 +129,7 @@ function LoginPage() {
               ini.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-2.5 max-md:grid-cols-1">
+          <div className="grid grid-cols-3 gap-2.5">
             {roles.map((role) => (
               <Button
                 key={role}

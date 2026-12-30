@@ -77,9 +77,9 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="grid min-h-dvh bg-surface lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
-      <main className="flex flex-col items-center justify-center px-4 py-10">
-        <div className="grid w-full max-w-[400px] gap-5">
+    <div className="grid min-h-dvh bg-surface lg:h-dvh lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+      <main className="flex flex-col items-center px-4 py-6 lg:overflow-y-auto [@media(max-height:760px)]:py-3">
+        <div className="my-auto grid w-full max-w-[400px] gap-5 [@media(max-height:760px)]:gap-3">
           <Logo />
           <div>
             <h1 className="type-h1 max-md:text-[24px] max-md:leading-8">{title}</h1>
@@ -88,8 +88,11 @@ export function AuthLayout({
           {children}
         </div>
       </main>
-      <div className="flex items-center justify-center overflow-hidden bg-brand-soft max-lg:hidden">
-        <Capsules />
+      {/* Pola dipotong mengikuti tinggi layar, tidak ikut menambah tinggi halaman. */}
+      <div className="relative overflow-hidden bg-brand-soft max-lg:hidden">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Capsules />
+        </div>
       </div>
     </div>
   );
